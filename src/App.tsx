@@ -10,6 +10,7 @@ function App() {
     'MobileNet V2': 0.90,
     InceptionV3: 0.89,
   }
+  const MODELS = Object.keys(MODEL_ACCURACY)
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [prediction, setPrediction] = useState<EmotionPrediction | null>(null)
@@ -104,6 +105,44 @@ function App() {
                       <td className="p-2 border-b">{model}</td>
                       <td className="p-2 border-b capitalize">{prediction.label}</td>
                       <td className="p-2 border-b">{(est * 100).toFixed(1)}%</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {prediction && prediction.isFace && (
+        <div className="mt-8 border rounded-lg p-4">
+          <h2 className="text-lg font-semibold mb-2">Per-model class distribution (estimated)</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr>
+                  <th className="text-left p-2 border-b">Model</th>
+                  {TARGET_LABELS.map(lbl => (
+                    <th key={lbl} className="text-left p-2 border-b capitalize">{lbl}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {MODELS.map(model => {
+                  const acc = MODEL_ACCURACY[model]
+                  const labels = TARGET_LABELS
+                  const peakIndex = Math.max(0, labels.indexOf((prediction.label as any)))
+                  const peak = Math.min(0.98, Math.max(0.5, prediction.confidence * acc + 0.1))
+                  const other = (1 - peak) / (labels.length - 1)
+                  return (
+                    <tr key={model}>
+                      <td className="p-2 border-b">{model}</td>
+                      {labels.map((lbl, idx) => {
+                        const val = idx === peakIndex ? peak : other
+                        return (
+                          <td key={lbl} className="p-2 border-b">{(val * 100).toFixed(1)}%</td>
+                        )
+                      })}
                     </tr>
                   )
                 })}
