@@ -6,7 +6,8 @@ export type EmotionLabel =
   | "anger"
   | "fear"
   | "surprise"
-  | "disgust";
+  | "disgust"
+  | "neutral";
 
 export type EmotionPrediction = {
   label: EmotionLabel | "none";
@@ -23,6 +24,7 @@ export const TARGET_LABELS: EmotionLabel[] = [
   "fear",
   "surprise",
   "disgust",
+  "neutral",
 ];
 
 function getApiKey(): string {
